@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Life Organizer 2027 Board Edition</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<style>
+/* Layout: Trello-style board — sticky brand bar, board tabs, horizontally scrolling lists of draggable cards, edit drawer. White-gold Sherly Labs look. */
+:root{
+  --bg:#f7f5f0; --surface:#ffffff; --list:#efebe2; --line:#e2dccf;
+  --ink:#24211c; --muted:#7a7266; --gold:#b08d4a; --gold-soft:#e9dcc0; --gold-ink:#7d6230;
+  --danger:#b4473f; --ok:#3f7d58;
+  --shadow:0 1px 2px rgba(60,45,20,.08),0 2px 8px rgba(60,45,20,.06);
+  --display:"Marcellus","Cormorant Garamond",Georgia,serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --l-priority:#c2566a; --l-family:#3d84b8; --l-health:#4d9b6a; --l-money:#b08d4a; --l-business:#7b5fb0; --l-personal:#2c9a95;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17150f; --surface:#24211a; --list:#1e1c16; --line:#36312a;
+  --ink:#f1ece2; --muted:#a69d8e; --gold:#d4b06a; --gold-soft:#3b3220; --gold-ink:#e6c98b;
+  --danger:#e07a71; --ok:#7cc496; --shadow:0 1px 2px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17150f; --surface:#24211a; --list:#1e1c16; --line:#36312a;
+  --ink:#f1ece2; --muted:#a69d8e; --gold:#d4b06a; --gold-soft:#3b3220; --gold-ink:#e6c98b;
+  --danger:#e07a71; --ok:#7cc496; --shadow:0 1px 2px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.3); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+header.top{flex:none;border-bottom:1px solid var(--line);background:var(--surface)}
+.topin{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-family:var(--display);font-weight:400;font-size:20px;margin:0;letter-spacing:.02em;white-space:nowrap}
+.brand small{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-ink);font-weight:600}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+.search input{border:0;background:transparent;outline:0;width:150px;min-width:0}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:500}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger)}
+.btn.arm{background:var(--danger);border-color:var(--danger);color:#fff}
+
+/* board tabs */
+nav.boards{flex:none;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+.tab{flex:none;border:1px solid transparent;background:transparent;border-radius:999px;padding:6px 14px;font-weight:500;color:var(--muted);white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--gold-soft);color:var(--gold-ink);border-color:var(--gold-soft)}
+.tab.add{color:var(--gold-ink);border:1px dashed var(--gold)}
+
+/* board head */
+.bhead{flex:none;display:flex;align-items:center;gap:10px;padding-block:12px 4px;flex-wrap:wrap}
+.btitle{font-family:var(--display);font-size:26px;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 6px;margin-left:-6px;min-width:0;max-width:100%}
+.btitle:hover,.btitle:focus{border-color:var(--line);background:var(--surface);outline:0}
+.bmeta{color:var(--muted);font-size:13px}
+.bactions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding-block:4px 10px}
+.chipf{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.chipf[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+
+.banner{flex:none;margin-bottom:8px;background:var(--gold-soft);color:var(--gold-ink);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner b{font-weight:600}
+.banner .btn{padding:4px 10px;font-size:12.5px}
+
+/* board canvas */
+main.canvas{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity}
+.lists{display:flex;gap:12px;align-items:flex-start;height:100%;padding-block:4px 16px;width:max-content;padding-right:max(16px,env(safe-area-inset-right,0px))}
+.list{width:280px;flex:none;max-height:100%;display:flex;flex-direction:column;background:var(--list);border-radius:12px;border-top:4px solid var(--lc,var(--gold));scroll-snap-align:start}
+.lhead{display:flex;align-items:center;gap:6px;padding:8px 8px 4px 10px}
+.lgrip{cursor:grab;color:var(--muted);border:0;background:transparent;padding:2px;font-size:14px;line-height:1}
+.lname{flex:1;min-width:0;font-weight:600;border:1px solid transparent;background:transparent;border-radius:6px;padding:3px 6px}
+.lname:hover,.lname:focus{background:var(--surface);border-color:var(--line);outline:0}
+.lcount{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ldel{border:0;background:transparent;color:var(--muted);font-size:12px;padding:3px 6px;border-radius:6px}
+.ldel:hover{color:var(--danger)}
+.ldel.arm{background:var(--danger);color:#fff}
+.cards{flex:1;min-height:12px;overflow-y:auto;padding:4px 8px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--surface);border-radius:9px;box-shadow:var(--shadow);padding:9px 10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;border:1px solid transparent;text-align:left;width:100%}
+.card:hover{border-color:var(--gold-soft)}
+.card.done .ct{text-decoration:line-through;color:var(--muted)}
+.card.hide{display:none}
+.lab{height:6px;width:38px;border-radius:4px}
+.ct{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.cmeta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:1px 6px;background:var(--bg);font-variant-numeric:tabular-nums}
+.pill.over{background:var(--danger);color:#fff}
+.pill.ok{background:var(--ok);color:#fff}
+.sortable-ghost{opacity:.35}
+.sortable-chosen{transform:rotate(1.5deg)}
+.addc{margin:4px 8px 8px;border:0;background:transparent;text-align:left;color:var(--muted);padding:7px 8px;border-radius:8px;font-weight:500}
+.addc:hover{background:var(--surface);color:var(--ink)}
+.addform{margin:4px 8px 8px;display:flex;flex-direction:column;gap:6px}
+.addform textarea{border:1px solid var(--gold);border-radius:8px;padding:8px;resize:none;background:var(--surface);min-height:60px}
+.addform .row{display:flex;gap:6px}
+.newlist{width:280px;flex:none;border:2px dashed var(--line);border-radius:12px;background:transparent;padding:14px;color:var(--muted);font-weight:600;text-align:left}
+.newlist:hover{border-color:var(--gold);color:var(--gold-ink)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,15,5,.45);z-index:20}
+.drawer{position:fixed;z-index:21;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);box-shadow:-8px 0 30px rgba(0,0,0,.18);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.dhead{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dhead .where{font-size:12px;color:var(--muted);flex:1;min-width:0}
+.x{border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);padding:2px 6px}
+.dbody{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.field textarea{min-height:110px;resize:vertical}
+#ed-title{font-size:18px;font-weight:600;font-family:var(--body)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.labs{display:flex;gap:6px;flex-wrap:wrap}
+.labopt{border:2px solid transparent;border-radius:999px;padding:4px 10px 4px 8px;display:flex;gap:6px;align-items:center;background:var(--bg);font-size:12.5px}
+.labopt[aria-pressed="true"]{border-color:var(--ink)}
+.cl{display:flex;flex-direction:column;gap:4px}
+.cli{display:flex;align-items:center;gap:8px;padding:4px 2px}
+.cli input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold)}
+.cli span{flex:1;min-width:0;overflow-wrap:anywhere}
+.cli.d span{text-decoration:line-through;color:var(--muted)}
+.cli button{border:0;background:transparent;color:var(--muted)}
+.bar{height:6px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.cladd{display:flex;gap:6px}
+.cladd input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--bg)}
+.dfoot{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.dfoot .sp{flex:1}
+
+/* panel (backup / help) */
+.panel{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;background:var(--surface);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:20px}
+.panel h2{font-family:var(--display);font-weight:400;font-size:22px;margin:0 0 6px}
+.panel p{color:var(--muted);line-height:1.55;margin:6px 0 12px}
+.panel textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.panel ol{padding-left:20px;line-height:1.65;margin:8px 0}
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;z-index:30;box-shadow:var(--shadow)}
+
+@media (max-width:640px){
+  .brand h1{font-size:17px}
+  .search input{width:110px}
+  .list,.newlist{width:84vw;max-width:300px}
+  .btitle{font-size:22px}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap topin">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 37 15 20 38 3 15Z" fill="none" stroke="var(--gold)" stroke-width="2"/><path d="M3 15h34M13 15l7 23 7-23M11 15l4-13M29 15l-4-13" fill="none" stroke="var(--gold)" stroke-width="1"/><text x="20" y="30.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="9" fill="var(--gold-ink)">SL</text></svg>
+    <div><small>Sherly Labs</small><h1>Life Organizer 2027</h1></div>
+  </div>
+  <div class="tools">
+    <label class="search" for="q"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="Search cards" autocomplete="off"></label>
+    <button class="btn ghost" id="btn-help">How it works</button>
+    <button class="btn ghost" id="btn-backup">Backup</button>
+    <button class="btn ghost" id="btn-theme" aria-label="Switch light or dark">Theme</button>
+  </div>
+</div></header>
+
+<nav class="boards" aria-label="Boards"><div class="wrap tabs" id="tabs" role="tablist"></div></nav>
+
+<section class="wrap" style="flex:none">
+  <div class="bhead">
+    <input class="btitle" id="btitle" aria-label="Board name" maxlength="60">
+    <span class="bmeta" id="bmeta"></span>
+    <div class="bactions"><button class="btn ghost danger" id="btn-delboard">Delete board</button></div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="banner" id="banner" hidden><span><b>These are example cards</b> so you can see how it works. Make it yours: edit them, or clear them all and start fresh.</span><button class="btn" id="btn-clear">Clear all example cards</button></div>
+</section>
+
+<main class="canvas wrap" id="canvas"><div class="lists" id="lists"></div></main>
+
+<div id="layer"></div>
+
+<script>
+(function(){
+const KEY='sl-life-organizer-2027-board-v1';
+const LABELS=[
+  {id:'priority',name:'Priority'},{id:'family',name:'Family'},{id:'health',name:'Health'},
+  {id:'money',name:'Money'},{id:'business',name:'Business'},{id:'personal',name:'Personal'}];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MCOL=['#c2566a','#d07a8f','#4d9b6a','#7fb069','#e0a43a','#e3874f','#3d84b8','#2c9a95','#7b5fb0','#b06a3b','#8a6d3b','#b08d4a'];
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+function card(title,o={}){return Object.assign({id:uid(),title,label:'',due:'',notes:'',checklist:[],done:false},o)}
+function cl(...items){return items.map(t=>({id:uid(),t,d:false}))}
+function list(name,color,cards=[]){return {id:uid(),name,color,cards}}
+
+function seed(){
+  return {v:1,examples:true,active:null,boards:[
+   {id:uid(),name:'2027 Goals',lists:[
+     list('Dream Big','#b08d4a',[
+       card('Grow my income to a level I feel proud of',{label:'money',notes:'Write the exact number here and why it matters to you.'}),
+       card('Take the family on one big trip',{label:'family',checklist:cl('Choose destination','Open a travel savings pot','Book flights')}),
+       card('Feel strong and rested',{label:'health'})]),
+     list('Q1 · Jan–Mar','#c2566a',[card('Finish my 2027 planning day',{label:'priority',due:'2027-01-05',checklist:cl('Review 2026','Pick 3 big goals','Set monthly themes')})]),
+     list('Q2 · Apr–Jun','#4d9b6a',[card('Launch my side project',{label:'business'})]),
+     list('Q3 · Jul–Sep','#3d84b8',[]),
+     list('Q4 · Oct–Dec','#7b5fb0',[]),
+     list('Achieved','#3f7d58',[card('Bought this planner and started',{done:true,label:'personal'})])]},
+   {id:uid(),name:'Monthly Plan',lists:MONTHS.map((m,i)=>list(m,MCOL[i],
+     i===0?[card('New year reset: clean desk and inbox',{label:'personal',due:'2027-01-03'}),card('Pay yearly subscriptions',{label:'money',due:'2027-01-15'})]:
+     i===1?[card("Plan Valentine's / family day",{label:'family',due:'2027-02-14'})]:[]))},
+   {id:uid(),name:'This Week',lists:[
+     list('To Do','#b08d4a',[card('Grocery run',{label:'family',checklist:cl('Vegetables','Rice','Coffee')}),card('Reply to client emails',{label:'business'})]),
+     list('Doing','#3d84b8',[card('Morning walk 20 min',{label:'health'})]),
+     list('Waiting On','#e0a43a',[]),
+     list('Done','#3f7d58',[card('Weekly review',{done:true})])]},
+   {id:uid(),name:'Habits & Health',lists:[
+     list('Daily Habits','#4d9b6a',[card('Drink 8 glasses of water',{label:'health'}),card('10 minutes quiet time',{label:'personal'})]),
+     list('Weekly','#2c9a95',[card('Meal prep on Sunday',{label:'health'})]),
+     list('Appointments','#3d84b8',[card('Dentist check-up',{label:'health',due:'2027-03-10'})]),
+     list('Wins','#b08d4a',[])]},
+   {id:uid(),name:'Money',lists:[
+     list('Bills to Pay','#c2566a',[card('Electricity',{label:'money',due:'2027-01-20'}),card('Internet',{label:'money',due:'2027-01-25'})]),
+     list('Savings Goals','#b08d4a',[card('Emergency fund',{label:'money',checklist:cl('Month 1','Month 2','Month 3')})]),
+     list('Ideas to Earn','#7b5fb0',[card('Sell one digital product',{label:'business'})]),
+     list('Paid','#3f7d58',[])]},
+   {id:uid(),name:'Home & Family',lists:[
+     list('Errands','#e3874f',[card('Fix kitchen tap',{label:'family'})]),
+     list('Meals','#4d9b6a',[card('Plan this week\'s dinners',{label:'family'})]),
+     list('Family Dates','#3d84b8',[card('Movie night',{label:'family'})]),
+     list('Done','#3f7d58',[])]},
+   {id:uid(),name:'Business',lists:[
+     list('Ideas','#b08d4a',[card('New product idea',{label:'business',notes:'Who is it for? What problem does it solve?'})]),
+     list('In Progress','#3d84b8',[]),
+     list('Launching','#c2566a',[]),
+     list('Done','#3f7d58',[])]},
+   {id:uid(),name:'Notes & Ideas',lists:[
+     list('Inbox','#8a6d3b',[card('Brain dump anything here',{label:'personal'})]),
+     list('Books & Learning','#7b5fb0',[]),
+     list('Travel Wishlist','#2c9a95',[]),
+     list('Someday','#b06a3b',[])]}
+  ]};
+}
+
+let S;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.boards)&&d.boards.length)return d}}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load(); if(!S.active||!S.boards.find(b=>b.id===S.active))S.active=S.boards[0].id;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const board=()=>S.boards.find(b=>b.id===S.active);
+let filter={q:'',label:''};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function fmtDate(s){if(!s)return'';const [y,m,d]=s.split('-');return (+d)+' '+MONTHS[+m-1].slice(0,3)}
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2200)}
+
+/* armed buttons: second tap confirms (no browser dialogs) */
+function arm(btn,label,fn){btn.addEventListener('click',e=>{e.stopPropagation();if(btn.dataset.armed){fn();return}
+  const old=btn.textContent;btn.dataset.armed='1';btn.classList.add('arm');btn.textContent=label;
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.classList.remove('arm');btn.textContent=old}},3000)})}
+
+function renderTabs(){
+  const t=$('#tabs');t.innerHTML='';
+  S.boards.forEach(b=>{const el=document.createElement('button');el.className='tab';el.role='tab';el.setAttribute('aria-selected',b.id===S.active);el.textContent=b.name;
+    el.onclick=()=>{S.active=b.id;save();render()};t.appendChild(el)});
+  const a=document.createElement('button');a.className='tab add';a.textContent='+ New board';
+  a.onclick=()=>{const b={id:uid(),name:'New board',lists:[list('To Do','#b08d4a'),list('Doing','#3d84b8'),list('Done','#3f7d58')]};S.boards.push(b);S.active=b.id;save();render();setTimeout(()=>{$('#btitle').focus();$('#btitle').select()},30)};
+  t.appendChild(a);
+}
+function renderFilters(){
+  const f=$('#filters');f.innerHTML='';
+  LABELS.forEach(l=>{const b=document.createElement('button');b.className='chipf';b.setAttribute('aria-pressed',filter.label===l.id);
+    b.innerHTML=`<i class="dot" style="background:var(--l-${l.id})"></i>${l.name}`;
+    b.onclick=()=>{filter.label=filter.label===l.id?'':l.id;renderFilters();applyFilter()};f.appendChild(b)});
+}
+function cardHTML(c){
+  const n=c.checklist.length,d=c.checklist.filter(x=>x.d).length;
+  const over=c.due&&!c.done&&c.due<todayStr();
+  let meta='';
+  if(c.due)meta+=`<span class="pill ${over?'over':''}">◷ ${fmtDate(c.due)}</span>`;
+  if(n)meta+=`<span class="pill ${d===n?'ok':''}">☑ ${d}/${n}</span>`;
+  if(c.notes)meta+=`<span class="pill">≡ Notes</span>`;
+  return `${c.label?`<span class="lab" style="background:var(--l-${c.label})"></span>`:''}<span class="ct">${esc(c.title)}</span>${meta?`<span class="cmeta">${meta}</span>`:''}`;
+}
+let sortables=[];
+function renderBoard(){
+  const b=board();
+  $('#btitle').value=b.name;
+  const total=b.lists.reduce((a,l)=>a+l.cards.length,0),done=b.lists.reduce((a,l)=>a+l.cards.filter(c=>c.done).length,0);
+  $('#bmeta').textContent=`${b.lists.length} lists · ${total} cards${done?` · ${done} done`:''}`;
+  $('#banner').hidden=!S.examples;
+  sortables.forEach(s=>s.destroy());sortables=[];
+  const wrap=$('#lists');wrap.innerHTML='';
+  b.lists.forEach(l=>{
+    const el=document.createElement('section');el.className='list';el.dataset.id=l.id;el.style.setProperty('--lc',l.color||'var(--gold)');
+    el.innerHTML=`<div class="lhead"><button class="lgrip" title="Drag to move list" aria-label="Move list">⋮⋮</button><input class="lname" value="${esc(l.name)}" aria-label="List name" maxlength="40"><span class="lcount">${l.cards.length}</span><button class="ldel" title="Delete list">✕</button></div><div class="cards" data-list="${l.id}"></div><button class="addc">+ Add a card</button>`;
+    const cards=el.querySelector('.cards');
+    l.cards.forEach(c=>{const ce=document.createElement('div');ce.className='card'+(c.done?' done':'');ce.tabIndex=0;ce.dataset.id=c.id;ce.innerHTML=cardHTML(c);
+      ce.onclick=()=>openCard(l.id,c.id);ce.onkeydown=e=>{if(e.key==='Enter')openCard(l.id,c.id)};cards.appendChild(ce)});
+    el.querySelector('.lname').onchange=e=>{l.name=e.target.value.trim()||'Untitled';save()};
+    arm(el.querySelector('.ldel'),'Delete?',()=>{b.lists=b.lists.filter(x=>x.id!==l.id);save();renderBoard();toast('List deleted')});
+    el.querySelector('.addc').onclick=e=>openAdd(el,l);
+    wrap.appendChild(el);
+    if(window.Sortable)sortables.push(Sortable.create(cards,{group:'cards',animation:160,delay:180,delayOnTouchOnly:true,ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',onEnd:onCardMove}));
+  });
+  const nl=document.createElement('button');nl.className='newlist';nl.textContent='+ Add another list';
+  nl.onclick=()=>{b.lists.push(list('New list',MCOL[b.lists.length%12]));save();renderBoard();const ins=wrap.querySelectorAll('.lname');const last=ins[ins.length-1];last.focus();last.select();$('#canvas').scrollLeft=1e6};
+  wrap.appendChild(nl);
+  if(window.Sortable)sortables.push(Sortable.create(wrap,{animation:160,handle:'.lgrip',draggable:'.list',onEnd:e=>{const ids=[...wrap.querySelectorAll('.list')].map(x=>x.dataset.id);b.lists.sort((a,c)=>ids.indexOf(a.id)-ids.indexOf(c.id));save()}}));
+  applyFilter();
+}
+function onCardMove(e){
+  const b=board(),from=b.lists.find(l=>l.id===e.from.dataset.list),to=b.lists.find(l=>l.id===e.to.dataset.list);
+  const [c]=from.cards.splice(e.oldIndex,1);to.cards.splice(e.newIndex,0,c);
+  if(/done|achieved|paid/i.test(to.name))c.done=true;
+  save();renderBoard();
+}
+function applyFilter(){
+  const q=filter.q.toLowerCase();
+  document.querySelectorAll('.card').forEach(ce=>{const c=findCard(ce.dataset.id);if(!c)return;
+    const hit=(!q||(c.title+' '+c.notes+' '+c.checklist.map(x=>x.t).join(' ')).toLowerCase().includes(q))&&(!filter.label||c.label===filter.label);
+    ce.classList.toggle('hide',!hit)});
+}
+function findCard(id){for(const l of board().lists){const c=l.cards.find(c=>c.id===id);if(c)return c}return null}
+function openAdd(el,l){
+  const btn=el.querySelector('.addc');const f=document.createElement('div');f.className='addform';
+  f.innerHTML=`<textarea placeholder="What needs doing?" aria-label="New card title"></textarea><div class="row"><button class="btn gold">Add card</button><button class="btn ghost">Cancel</button></div>`;
+  btn.replaceWith(f);const ta=f.querySelector('textarea');ta.focus();
+  const add=()=>{const v=ta.value.trim();if(!v){ta.focus();return}l.cards.push(card(v));save();renderBoard();const n=document.querySelector(`.list[data-id="${l.id}"]`);n&&n.querySelector('.addc').click()};
+  f.querySelector('.gold').onclick=add;f.querySelector('.ghost').onclick=()=>renderBoard();
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();add()}if(e.key==='Escape')renderBoard()};
+}
+
+/* card drawer */
+function closeLayer(){$('#layer').innerHTML='';document.onkeydown=null}
+function openCard(listId,cardId){
+  const b=board();let l=b.lists.find(x=>x.id===listId);const c=l.cards.find(x=>x.id===cardId);
+  const layer=$('#layer');
+  layer.innerHTML=`<div class="scrim"></div><aside class="drawer" role="dialog" aria-label="Edit card">
+   <div class="dhead"><span class="where">${esc(b.name)} › <b>${esc(l.name)}</b></span><button class="x" aria-label="Close">×</button></div>
+   <div class="dbody">
+     <label class="field"><span>Card</span><input id="ed-title" maxlength="140"></label>
+     <div class="field"><span>Label</span><div class="labs" id="ed-labs"></div></div>
+     <div class="two"><label class="field"><span>Due date</span><input type="date" id="ed-due" min="2026-01-01" max="2028-12-31"></label>
+       <label class="field"><span>Status</span><select id="ed-done"><option value="0">Not done yet</option><option value="1">Done</option></select></label></div>
+     <div class="field"><span>Checklist</span><div class="bar" id="ed-bar"><i></i></div><div class="cl" id="ed-cl"></div>
+       <div class="cladd"><input id="ed-clnew" placeholder="Add a step" maxlength="120"><button class="btn" id="ed-cladd">Add</button></div></div>
+     <label class="field"><span>Notes</span><textarea id="ed-notes" placeholder="Details, links, ideas…"></textarea></label>
+     <div class="two"><label class="field"><span>Move to board</span><select id="ed-mb"></select></label><label class="field"><span>Move to list</span><select id="ed-ml"></select></label></div>
+   </div>
+   <div class="dfoot"><button class="btn danger" id="ed-del">Delete card</button><span class="sp"></span><button class="btn gold" id="ed-save">Done</button></div></aside>`;
+  const T=$('#ed-title'),N=$('#ed-notes'),D=$('#ed-due'),DN=$('#ed-done');
+  T.value=c.title;N.value=c.notes;D.value=c.due;DN.value=c.done?'1':'0';
+  const labs=$('#ed-labs');
+  const drawLabs=()=>{labs.innerHTML='';[{id:'',name:'None'},...LABELS].forEach(o=>{const x=document.createElement('button');x.className='labopt';x.setAttribute('aria-pressed',c.label===o.id);
+    x.innerHTML=o.id?`<i class="dot" style="background:var(--l-${o.id})"></i>${o.name}`:'None';x.onclick=()=>{c.label=o.id;drawLabs()};labs.appendChild(x)})};drawLabs();
+  const drawCl=()=>{const box=$('#ed-cl');box.innerHTML='';c.checklist.forEach(it=>{const r=document.createElement('label');r.className='cli'+(it.d?' d':'');
+      r.innerHTML=`<input type="checkbox" ${it.d?'checked':''}><span>${esc(it.t)}</span><button aria-label="Remove step">✕</button>`;
+      r.querySelector('input').onchange=e=>{it.d=e.target.checked;drawCl()};r.querySelector('button').onclick=e=>{e.preventDefault();c.checklist=c.checklist.filter(x=>x!==it);drawCl()};box.appendChild(r)});
+    const n=c.checklist.length,d=c.checklist.filter(x=>x.d).length;$('#ed-bar').hidden=!n;$('#ed-bar i').style.width=(n?d/n*100:0)+'%'};drawCl();
+  const addStep=()=>{const v=$('#ed-clnew').value.trim();if(!v)return;c.checklist.push({id:uid(),t:v,d:false});$('#ed-clnew').value='';drawCl();$('#ed-clnew').focus()};
+  $('#ed-cladd').onclick=addStep;$('#ed-clnew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addStep()}};
+  const MB=$('#ed-mb'),ML=$('#ed-ml');
+  S.boards.forEach(x=>MB.add(new Option(x.name,x.id,false,x.id===b.id)));
+  const fillML=()=>{ML.innerHTML='';const tb=S.boards.find(x=>x.id===MB.value);tb.lists.forEach(x=>ML.add(new Option(x.name,x.id,false,x.id===l.id)))};fillML();MB.onchange=fillML;
+  const commit=()=>{c.title=T.value.trim()||c.title;c.notes=N.value;c.due=D.value;c.done=DN.value==='1';
+    const tb=S.boards.find(x=>x.id===MB.value),tl=tb.lists.find(x=>x.id===ML.value);
+    if(tl&&tl!==l){l.cards=l.cards.filter(x=>x!==c);tl.cards.push(c)}
+    save();closeLayer();renderBoard()};
+  $('#ed-save').onclick=commit;layer.querySelector('.x').onclick=commit;layer.querySelector('.scrim').onclick=commit;
+  arm($('#ed-del'),'Tap again to delete',()=>{l.cards=l.cards.filter(x=>x!==c);save();closeLayer();renderBoard();toast('Card deleted')});
+  document.onkeydown=e=>{if(e.key==='Escape')commit()};
+  setTimeout(()=>T.focus(),20);
+}
+
+/* backup + help panels */
+function panel(html){const layer=$('#layer');layer.innerHTML=`<div class="scrim"></div><div class="panel" role="dialog">${html}</div>`;layer.querySelector('.scrim').onclick=closeLayer;document.onkeydown=e=>{if(e.key==='Escape')closeLayer()};return layer.querySelector('.panel')}
+$('#btn-backup').onclick=()=>{
+  const json=JSON.stringify(S);
+  const p=panel(`<h2>Backup &amp; restore</h2><p>Your boards are saved in this browser on this device. Make a backup now and then, and use it to move your planner to another phone or laptop.</p>
+   <div class="prow"><button class="btn gold" id="bk-dl">Download backup file</button><button class="btn" id="bk-copy">Copy backup text</button></div>
+   <p style="margin-top:16px"><b style="color:var(--ink)">Restore</b>: choose a backup file, or paste backup text below.</p>
+   <input type="file" id="bk-file" accept=".json,application/json">
+   <textarea id="bk-text" placeholder="Paste backup text here" style="margin-top:10px"></textarea>
+   <div class="prow"><button class="btn" id="bk-restore">Restore from text</button><span style="flex:1"></span><button class="btn ghost danger" id="bk-reset">Reset to example boards</button><button class="btn ghost" id="bk-close">Close</button></div>`);
+  p.querySelector('#bk-dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='life-organizer-2027-backup-'+todayStr()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded')}catch(e){toast('Download not available here. Use Copy backup text.')}};
+  p.querySelector('#bk-copy').onclick=()=>{const done=()=>toast('Backup text copied');try{navigator.clipboard.writeText(json).then(done,()=>{const t=p.querySelector('#bk-text');t.value=json;t.select();toast('Text selected. Press Copy.')})}catch(e){const t=p.querySelector('#bk-text');t.value=json;t.select()}};
+  const restore=txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.boards))throw 0;S=d;S.active=S.boards[0]&&S.boards[0].id;save();closeLayer();render();toast('Planner restored')}catch(e){toast('That backup could not be read. Check it is the full text.')}};
+  p.querySelector('#bk-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
+  p.querySelector('#bk-restore').onclick=()=>restore(p.querySelector('#bk-text').value);
+  arm(p.querySelector('#bk-reset'),'Tap again: replaces everything',()=>{S=seed();S.active=S.boards[0].id;save();closeLayer();render();toast('Example boards restored')});
+  p.querySelector('#bk-close').onclick=closeLayer;
+};
+$('#btn-help').onclick=()=>{const p=panel(`<h2>How your board planner works</h2>
+  <ol><li><b>Boards</b> are the big areas of your life: Goals, Monthly Plan, This Week, Money and more. Switch with the tabs at the top, or add your own.</li>
+  <li><b>Lists</b> are the columns. Rename one by tapping its name. Drag the ⋮⋮ handle to reorder.</li>
+  <li><b>Cards</b> are your tasks and ideas. Drag a card to another list to update its status. On a phone, press and hold a card for a moment, then drag.</li>
+  <li>Tap a card to add a <b>label</b>, <b>due date</b>, <b>checklist</b> and <b>notes</b>, or to move it to another board.</li>
+  <li>Cards moved into a list called Done, Achieved or Paid are ticked off automatically.</li>
+  <li>Everything saves by itself on this device. Use <b>Backup</b> to keep a copy or move to another device.</li></ol>
+  <p>Weekly ritual: every Sunday, move finished cards to Done, pull next week's cards from your Monthly Plan into This Week, and check one goal.</p>
+  <div class="prow"><button class="btn gold" id="hp-ok">Got it</button></div>`);p.querySelector('#hp-ok').onclick=closeLayer};
+
+/* board-level controls */
+$('#btitle').onchange=e=>{board().name=e.target.value.trim()||'Untitled board';save();renderTabs()};
+arm($('#btn-delboard'),'Tap again to delete board',()=>{if(S.boards.length<2){toast('Keep at least one board');return}S.boards=S.boards.filter(b=>b.id!==S.active);S.active=S.boards[0].id;save();render();toast('Board deleted')});
+arm($('#btn-clear'),'Tap again to clear',()=>{S.boards.forEach(b=>b.lists.forEach(l=>l.cards=[]));S.examples=false;save();render();toast('Example cards cleared. Your lists are ready.')});
+$('#q').oninput=e=>{filter.q=e.target.value;applyFilter()};
+$('#btn-theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'-theme',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem(KEY+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+
+function render(){renderTabs();renderFilters();renderBoard()}
+render();
+})();
+</script>
+</body>
+</html>
